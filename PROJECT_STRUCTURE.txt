@@ -1,0 +1,10 @@
+five_camera_rtsp_simulator/
+├── docker-compose.yml
+├── .env.example
+├── mediamtx/mediamtx.yml
+├── publisher/{Dockerfile,publish.sh}
+├── recorder/{Dockerfile,requirements.txt,main.py}
+├── videos/README.txt
+├── data/{recordings/,events/}
+├── scripts/{start.ps1,stop.ps1,recorder-check.ps1}
+└── fastapi-example/README.md

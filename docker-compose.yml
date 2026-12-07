@@ -1,0 +1,55 @@
+name: five-camera-rtsp-simulator
+services:
+  mediamtx:
+    image: bluenviron/mediamtx:latest
+    restart: unless-stopped
+    ports: ["127.0.0.1:8554:8554","127.0.0.1:8888:8888","127.0.0.1:8889:8889","127.0.0.1:8189:8189/udp","127.0.0.1:9997:9997"]
+    volumes: ["./mediamtx/mediamtx.yml:/mediamtx.yml:ro"]
+    healthcheck:
+      test: ["CMD-SHELL","wget -q -O /dev/null http://127.0.0.1:9997/v3/paths/list || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [cctv]
+  cam01: &pub
+    build: ./publisher
+    restart: unless-stopped
+    depends_on: {mediamtx: {condition: service_healthy}}
+    environment: {INPUT_MODE: "${CAM01_MODE:-auto}", VIDEO_FILE: /videos/cam01.mp4, RTSP_URL: rtsp://mediamtx:8554/cam01}
+    volumes: ["./videos:/videos:ro"]
+    networks: [cctv]
+  cam02:
+    <<: *pub
+    environment: {INPUT_MODE: "${CAM02_MODE:-auto}", VIDEO_FILE: /videos/cam02.mp4, RTSP_URL: rtsp://mediamtx:8554/cam02}
+  cam03:
+    <<: *pub
+    environment: {INPUT_MODE: "${CAM03_MODE:-auto}", VIDEO_FILE: /videos/cam03.mp4, RTSP_URL: rtsp://mediamtx:8554/cam03}
+  cam04:
+    <<: *pub
+    environment: {INPUT_MODE: "${CAM04_MODE:-auto}", VIDEO_FILE: /videos/cam04.mp4, RTSP_URL: rtsp://mediamtx:8554/cam04}
+  cam05:
+    <<: *pub
+    environment: {INPUT_MODE: "${CAM05_MODE:-auto}", VIDEO_FILE: /videos/cam05.mp4, RTSP_URL: rtsp://mediamtx:8554/cam05}
+  recorder:
+    build: ./recorder
+    restart: unless-stopped
+    depends_on:
+      mediamtx: {condition: service_healthy}
+      cam01: {condition: service_started}
+      cam02: {condition: service_started}
+      cam03: {condition: service_started}
+      cam04: {condition: service_started}
+      cam05: {condition: service_started}
+    environment:
+      RTSP_BASE: rtsp://mediamtx:8554
+      DATA_ROOT: /data
+      RETENTION_DAYS: "${RETENTION_DAYS:-30}"
+      SEGMENT_SECONDS: "${SEGMENT_SECONDS:-300}"
+      RECORDING_BITRATE: 512k
+      RECORDER_API_KEY: "${RECORDER_API_KEY:-}"
+      TZ: UTC
+    ports: ["127.0.0.1:8090:8090"]
+    volumes: ["./data:/data"]
+    networks: [cctv]
+networks:
+  cctv: {driver: bridge}

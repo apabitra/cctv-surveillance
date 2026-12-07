@@ -1,0 +1,18 @@
+logLevel: info
+logDestinations: [stdout]
+rtsp: yes
+rtspAddress: :8554
+rtspTransports: [tcp]
+hls: yes
+hlsAddress: :8888
+webrtc: yes
+webrtcAddress: :8889
+webrtcLocalUDPAddress: :8189
+api: yes
+apiAddress: :9997
+paths:
+  cam01: {source: publisher}
+  cam02: {source: publisher}
+  cam03: {source: publisher}
+  cam04: {source: publisher}
+  cam05: {source: publisher}

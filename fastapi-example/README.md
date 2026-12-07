@@ -1,0 +1,1 @@
+Recorder API is local-only at http://127.0.0.1:8090. Protected routes require X-Recorder-Key. Production SaaS must authenticate users and enforce tenant/site/camera authorization before proxying playback over an authenticated gateway tunnel. Never expose the recorder API publicly.
